@@ -1,0 +1,82 @@
+import React, { useState } from "react";
+
+// Sample event data
+const eventsData = [
+  { date: "2025-10-10", title: "Team Meeting", description: "Discuss project updates and deadlines." },
+  { date: "2025-10-15", title: "Client Presentation", description: "Present progress to the client." },
+  { date: "2025-10-17", title: "Code Review", description: "Internal review of the codebase." },
+  { date: "2025-10-20", title: "Workshop", description: "Attend React performance optimization workshop." },
+];
+
+const CalendarWithEvents = () => {
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  // Current month setup
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth(); // October = 9 (0-indexed)
+  const firstDay = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const startDay = firstDay.getDay(); // 0=Sun, 1=Mon, ...
+
+  // Generate days for the calendar
+  const daysArray = [];
+  for (let i = 0; i < startDay; i++) daysArray.push(null); // Empty slots
+  for (let i = 1; i <= daysInMonth; i++) daysArray.push(i);
+
+  // Handle date click
+  const handleDateClick = (day) => {
+    if (!day) return;
+    const formattedDate = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    setSelectedDate(formattedDate);
+  };
+
+  // Filter events for the selected date
+  const selectedEvents = eventsData.filter((event) => event.date === selectedDate);
+
+  return (
+    <div className="flex flex-col items-center p-6 text-gray-800">
+      <h1 className="text-2xl font-bold mb-4">Interactive Calendar</h1>
+      <div className="grid grid-cols-7 gap-2 text-center w-full max-w-md">
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+          <div key={d} className="font-semibold">{d}</div>
+        ))}
+        {daysArray.map((day, idx) => (
+          <div
+            key={idx}
+            onClick={() => handleDateClick(day)}
+            className={`cursor-pointer h-12 flex items-center justify-center rounded-lg border 
+              ${day ? "hover:bg-blue-100" : ""}
+              ${
+                selectedDate ===
+                `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+                  ? "bg-blue-500 text-white font-semibold"
+                  : ""
+              }`}
+          >
+            {day || ""}
+          </div>
+        ))}
+      </div>
+
+      {/* Display events */}
+      <div className="mt-6 w-full max-w-md">
+        <h2 className="text-xl font-semibold mb-2">
+          Events on {selectedDate || "—"}
+        </h2>
+        {selectedEvents.length > 0 ? (
+          selectedEvents.map((event, index) => (
+            <div key={index} className="p-4 mb-2 border rounded-lg shadow-sm">
+              <h3 className="font-bold">{event.title}</h3>
+              <p className="text-sm text-gray-600">{event.description}</p>
+            </div>
+          ))
+        ) : (
+          <p className="text-gray-500 italic">No events on this date.</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default CalendarWithEvents;
